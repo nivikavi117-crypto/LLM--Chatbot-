@@ -29,9 +29,6 @@ if not user_name:
 print(f"\nWelcome {user_name}!")
 print("Ask me anything. Type 'exit' to quit.")
 
-# Memory store panna empty list
-chat_history = []
-
 while True:
     question = input(f"\n{user_name}: ").strip()
 
@@ -42,18 +39,12 @@ while True:
     if not question:
         continue
 
-    # User ketta question-ah memory-la add panrom
-    chat_history.append({
-        "role": "user",
-        "parts": [{"text": question}]
-    })
-
-    # Full chat history + user name-ah anuppurom
     data = {
-        "systemInstruction": {
-            "parts": [{"text": f"The user's name is {user_name}. Remember previous messages in this conversation."}]
-        },
-        "contents": chat_history
+        "contents": [
+            {
+                "parts": [{"text": question}]
+            }
+        ]
     }
 
     try:
@@ -66,7 +57,6 @@ while True:
 
         if response.status_code != 200:
             print(f"\nError {response.status_code}: {response.text}")
-            chat_history.pop()
             continue
 
         result = response.json()
@@ -75,16 +65,8 @@ while True:
         print("\nAI:")
         print(answer)
 
-        # AI kudutha reply-ayum memory-la save panrom
-        chat_history.append({
-            "role": "model",
-            "parts": [{"text": answer}]
-        })
-
     except requests.exceptions.RequestException as error:
         print("\nAPI request failed:", error)
-        chat_history.pop()
 
     except (KeyError, IndexError, TypeError):
         print("\nUnexpected API response structure.")
-        chat_history.pop()
